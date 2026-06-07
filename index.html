@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏰 洛克王国·友谊试炼 - 互动小游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(180deg, #0d1b2a 0%, #1b3a5c 30%, #2d5a7b 60%, #1a3a5c 100%);
+            background-attachment: fixed;
+            font-family: 'Comic Sans MS', 'KaiTi', '楷体', 'STKaiti', '华文楷体', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 星星背景 */
+        .star-field {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .star {
+            position: absolute;
+            font-size: 16px;
+            animation: twinkleStar 2s ease-in-out infinite;
+        }
+        @keyframes twinkleStar {
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(2);
+            }
+        }
+
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: linear-gradient(180deg, #f5e6d3 0%, #e8d5b7 40%, #d4c4a0 100%);
+            border-radius: 35px;
+            box-shadow:
+                0 0 0 6px #8b6914,
+                0 0 0 14px #c9a84c,
+                0 0 0 20px #6b4f12,
+                0 25px 70px rgba(0, 0, 0, 0.6);
+            padding: 20px 18px 18px;
+            position: relative;
+            z-index: 10;
+            border: 3px solid #ffd700;
+        }
+
+        /* 顶部状态栏 */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, #2d1f0e, #4a3520);
+            border-radius: 25px;
+            padding: 10px 20px;
+            margin-bottom: 12px;
+            border: 3px solid #c9a84c;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .status-icon {
+            font-size: 26px;
+        }
+        .exp-bar {
+            width: 100px;
+            height: 14px;
+            background: #3e2723;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #c9a84c;
+        }
+        .exp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff8c00);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        .hp-hearts {
+            display: flex;
+            gap: 3px;
+            font-size: 18px;
+        }
+
+        /* 标题 */
+        .game-title {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .game-title h1 {
+            font-size: 28px;
+            background: linear-gradient(180deg, #ffd700, #ff8c00, #c9a84c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: 3px;
+            filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.4));
+        }
+
+        /* 游戏主区域 */
+        .game-screen {
+            background: linear-gradient(180deg, #faf3e6, #f0e0c0);
+            border-radius: 22px;
+            min-height: 350px;
+            padding: 18px;
+            border: 4px solid #c9a84c;
+            box-shadow: inset 0 0 40px rgba(139, 105, 20, 0.1);
+            position: relative;
+            background-image: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 30px,
+                    rgba(139, 105, 20, 0.05) 30px,
+                    rgba(139, 105, 20, 0.05) 32px);
+        }
+
+        /* 游戏内容样式 */
+        .game-message {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .game-message .big-icon {
+            font-size: 70px;
+            animation: bounceIcon 0.8s ease infinite;
+        }
+        @keyframes bounceIcon {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .challenge-box {
+            background: #fffef5;
+            border-radius: 20px;
+            padding: 16px;
+            margin: 12px 0;
+            border: 3px solid #c9a84c;
+            text-align: center;
+            font-size: 17px;
+            color: #3e2723;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        .challenge-box .question {
+            font-size: 20px;
+            font-weight: bold;
+            color: #8b0000;
+            margin: 8px 0;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .option-btn {
+            background: linear-gradient(180deg, #fff8e1, #ffe0b2);
+            border: 3px solid #c9a84c;
+            border-radius: 18px;
+            padding: 14px 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #4a3520;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+        .option-btn:hover {
+            background: linear-gradient(180deg, #ffecb3, #ffcc80);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+            border-color: #ffd700;
+        }
+        .option-btn.correct {
+            background: linear-gradient(180deg, #c8e6c9, #a5d6a7) !important;
+            border-color: #4caf50 !important;
+            animation: correctGlow 0.6s ease;
+        }
+        .option-btn.wrong {
+            background: linear-gradient(180deg, #ffcdd2, #ef9a9a) !important;
+            border-color: #f44336 !important;
+            animation: shake 0.5s ease;
+        }
+        @keyframes correctGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 20px #4caf50;
+            }
+            50% {
+                box-shadow: 0 0 40px #4caf50, 0 0 60px #81c784;
+            }
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-8px);
+            }
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        .feedback-msg {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 8px 0;
+            min-height: 28px;
+        }
+        .feedback-msg.success {
+            color: #2e7d32;
+        }
+        .feedback-msg.fail {
+            color: #c62828;
+        }
+
+        .score-pop {
+            display: inline-block;
+            animation: scoreUp 0.8s ease forwards;
+            font-weight: bold;
+            color: #ff8c00;
+        }
+        @keyframes scoreUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+        }
+
+        /* 按钮 */
+        .btn-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 11px 22px;
+            border-radius: 35px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: 0.1s;
+        }
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+        }
+        .btn-next {
+            background: linear-gradient(180deg, #ffb74d, #e67e22);
+            color: white;
+        }
+        .btn-skip {
+            background: linear-gradient(180deg, #90a4ae, #607d8b);
+            color: white;
+        }
+        .btn-restart {
+            background: linear-gradient(180deg, #ef5350, #b71c1c);
+            color: white;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .victory-screen {
+            text-align: center;
+            padding: 20px;
+        }
+        .victory-screen .trophy {
+            font-size: 90px;
+            animation: bounceIcon 0.6s ease infinite;
+        }
+
+        @media (max-width: 500px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .game-title h1 {
+                font-size: 22px;
+            }
+            .status-item {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 星星背景 -->
+    <div class="star-field" id="starField"></div>
+
+    <!-- 游戏主容器 -->
+    <div class="game-container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-icon">⭐</span> 得分：<span id="scoreDisplay">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon">📊</span> 经验：
+                <div class="exp-bar"><div class="exp-fill" id="expFill" style="width:0%;"></div></div>
+            </div>
+            <div class="status-item">
+                <span class="status-icon">❤️</span>
+                <span class="hp-hearts" id="heartsDisplay">❤️❤️❤️</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon">🎯</span> 第 <span id="qNum">1</span>/8 题
+            </div>
+        </div>
+
+        <!-- 标题 -->
+        <div class="game-title">
+            <h1>⚡ 洛克王国 · 友谊试炼 ⚡</h1>
+        </div>
+
+        <!-- 游戏画面 -->
+        <div class="game-screen" id="gameScreen"></div>
+
+        <!-- 按钮 -->
+        <div class="btn-row">
+            <button class="btn btn-skip" id="skipBtn">⏭️ 跳过此题</button>
+            <button class="btn btn-next" id="nextBtn" disabled>▶️ 下一题</button>
+            <button class="btn btn-restart" id="restartBtn">🔄 重新开始</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== 生成星星背景 ==========
+            const starField = document.getElementById('starField');
+            const starEmojis = ['✨', '⭐', '🌟', '💫', '⚡', '🔮', '🪐', '☄️'];
+            for (let i = 0; i < 45; i++) {
+                const star = document.createElement('span');
+                star.className = 'star';
+                star.textContent = starEmojis[Math.floor(Math.random() * starEmojis.length)];
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.fontSize = (12 + Math.random() * 22) + 'px';
+                starField.appendChild(star);
+            }
+
+            // ========== 游戏数据 ==========
+            const totalQuestions = 8;
+            let currentQuestion = 0;
+            let score = 0;
+            let hearts = 3;
+            let answered = false;
+            let gameOver = false;
+
+            // 题目库（8道题，涵盖四个环节）
+            const questions = [{
+                id: 1,
+                type: 'guess',
+                category: '🔍 侦查术',
+                question: '老师念出描述："我有一双爱笑的眼睛，我喜欢安静地看书，我扎着马尾辫。" 猜猜这是谁？',
+                hint: '想一想：我们班谁最爱笑？谁经常安静地看书？',
+                options: [
+                    'A. 随便猜一个同学',
+                    'B. 根据描述的特征认真想一想再猜',
+                    'C. 不猜，反正不关我的事',
+                    'D. 大声喊出所有同学的名字'
+                ],
+                correct: 1,
+                explain: '✅ 太棒了！要根据具体特征来猜，说明你观察得很仔细！每个人都有独特的特点～',
+                failExplain: '❌ 应该根据描述的特征认真想一想哦！每个人都是独一无二的，细心观察就能发现～'
+            }, {
+                id: 2,
+                type: 'unique',
+                category: '🔍 侦查术',
+                question: '如果世界上所有人都长得一模一样，会怎么样？',
+                hint: '想想看：你还能认出你的好朋友吗？',
+                options: [
+                    'A. 太好了，大家都一样很公平',
+                    'B. 会很没意思，分不清谁是谁',
+                    'C. 无所谓',
+                    'D. 那我就变成最特别的'
+                ],
+                correct: 1,
+                explain: '🌈 没错！如果大家都一样，世界就失去了色彩！正是因为每个人不同，生活才精彩～',
+                failExplain: '🤔 再想想：如果大家都一模一样，你还能认出爸爸妈妈和好朋友吗？'
+            }, {
+                id: 3,
+                type: 'praise',
+                category: '💌 祝福术',
+                question: '用"魔法祝福句式"夸同学时，下面哪句话说得最好？',
+                hint: '记住魔法句式："我注意到你______，我觉得这说明你______"',
+                options: [
+                    'A. "你真好！"',
+                    'B. "我注意到你每天帮老师擦黑板，我觉得这说明你很勤劳"',
+                    'C. "你真棒！"',
+                    'D. "你好厉害！"'
+                ],
+                correct: 1,
+                explain: '🌟 完美！说出了具体的事情和品质，这才是真正的"魔法祝福"！笼统的夸奖不够有力哦～',
+                failExplain: '📝 要说清楚具体哪里好才行！试试魔法句式："我注意到你______，我觉得这说明你______"'
+            }, {
+                id: 4,
+                type: 'feeling',
+                category: '💌 祝福术',
+                question: '当同学用魔法句式夸奖你时，你心里会感觉怎么样？',
+                hint: '回忆一下被真心夸奖的感觉～',
+                options: [
+                    'A. 没感觉',
+                    'B. 很开心、很温暖，觉得自己被看到了',
+                    'C. 很尴尬，想逃跑',
+                    'D. 觉得对方在说假话'
+                ],
+                correct: 1,
+                explain: '💖 是的！被真心夸奖时心里暖暖的！所以我们也要学会真心夸奖别人～',
+                failExplain: '😊 被真心夸奖时，大多数人都会感到开心和温暖哦！下次试着感受一下～'
+            }, {
+                id: 5,
+                type: 'reframe',
+                category: '🪄 变形术',
+                question: '"我写字太慢了"——这个特点有什么好处？',
+                hint: '换个角度：慢工出什么？',
+                options: [
+                    'A. 没有任何好处',
+                    'B. 写得慢说明认真仔细，字迹更工整',
+                    'C. 慢就是笨',
+                    'D. 慢的人应该被批评'
+                ],
+                correct: 1,
+                explain: '🪄 魔法变形成功！每个"缺点"背后都藏着一个优点，换个角度就能发现！',
+                failExplain: '🔍 再想想：写字慢的人是不是通常更认真、字更工整？这就是隐藏的优点！'
+            }, {
+                id: 6,
+                type: 'reframe2',
+                category: '🪄 变形术',
+                question: '"我说话声音好小"——这个特点有什么好处？',
+                hint: '声音小的人通常给人什么感觉？',
+                options: [
+                    'A. 声音小的人很胆小',
+                    'B. 声音小说明温柔、不吵闹、适合安静场合',
+                    'C. 声音小的人没出息',
+                    'D. 声音小就应该大声喊'
+                ],
+                correct: 1,
+                explain: '🌸 没错！温柔的声音让人舒服，图书馆就需要小声说话的人呢！',
+                failExplain: '💡 声音小的人往往很温柔，而且不会打扰到别人，这也是一个优点哦！'
+            }, {
+                id: 7,
+                type: 'contract',
+                category: '🤝 契约术',
+                question: '我们签订的"友谊契约"要求我们这周做什么？',
+                hint: '回忆一下课堂最后我们拉钩约定的事情～',
+                options: [
+                    'A. 这周什么都不用做',
+                    'B. 找到一位和我不一样的同学，发现他的优点并当面告诉他',
+                    'C. 只和好朋友玩',
+                    'D. 每天吃糖果'
+                ],
+                correct: 1,
+                explain: '🤝 答对啦！拉钩盖章的事情一定要做到哦！下周我们一起来分享～',
+                failExplain: '📜 我们的约定是：找到一个和我不一样的同学，发现他的闪光点，并当面告诉他！'
+            }, {
+                id: 8,
+                type: 'final',
+                category: '🤝 契约术',
+                question: '🏆 终极挑战：为什么要学会欣赏和自己不一样的同学？',
+                hint: '想想彩虹——如果只有一种颜色会好看吗？',
+                options: [
+                    'A. 因为老师要求这样做',
+                    'B. 因为每个人都是独特的，欣赏不同能让班级更温暖、世界更精彩',
+                    'C. 因为可以得小红花',
+                    'D. 不为什么'
+                ],
+                correct: 1,
+                explain: '🌈🏆 恭喜你通过全部试炼！你明白了最重要的道理：欣赏不同，世界才精彩！',
+                failExplain: '💖 因为每个人都是独一无二的星星，学会欣赏不同，我们的班级就会像彩虹一样美丽！'
+            }];
+
+            // ========== DOM元素 ==========
+            const gameScreen = document.getElementById('gameScreen');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const expFill = document.getElementById('expFill');
+            const heartsDisplay = document.getElementById('heartsDisplay');
+            const qNum = document.getElementById('qNum');
+            const nextBtn = document.getElementById('nextBtn');
+            const skipBtn = document.getElementById('skipBtn');
+            const restartBtn = document.getElementById('restartBtn');
+
+            function updateStatus() {
+                scoreDisplay.textContent = score;
+                expFill.style.width = ((currentQuestion) / totalQuestions * 100) + '%';
+                qNum.textContent = Math.min(currentQuestion + 1, totalQuestions);
+                let h = '';
+                for (let i = 0; i < hearts; i++) h += '❤️';
+                for (let i = hearts; i < 3; i++) h += '🖤';
+                heartsDisplay.innerHTML = h;
+            }
+
+            function renderQuestion() {
+                if (gameOver) return;
+                if (currentQuestion >= totalQuestions) {
+                    showVictory();
+                    return;
+                }
+                answered = false;
+                nextBtn.disabled = true;
+                const q = questions[currentQuestion];
+                gameScreen.innerHTML = `
+                    <div style="text-align:center; margin-bottom:6px;">
+                        <span style="font-size:14px; background:#c9a84c; color:white; padding:4px 14px; border-radius:20px;">
+                            ${q.category}
+                        </span>
+                    </div>
+                    <div class="challenge-box">
+                        <p class="question">${q.question}</p>
+                        <p style="font-size:14px; color:#8b6914; font-style:italic;">💡 提示：${q.hint}</p>
+                    </div>
+                    <div class="options-grid" id="optionsContainer"></div>
+                    <div class="feedback-msg" id="feedbackMsg"></div>
+                `;
+
+                const optionsContainer = document.getElementById('optionsContainer');
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.addEventListener('click', () => handleAnswer(idx, btn));
+                    optionsContainer.appendChild(btn);
+                });
+                updateStatus();
+            }
+
+            function handleAnswer(selectedIdx, clickedBtn) {
+                if (answered || gameOver) return;
+                answered = true;
+                const q = questions[currentQuestion];
+                const allOptions = document.querySelectorAll('.option-btn');
+                const feedbackMsg = document.getElementById('feedbackMsg');
+
+                // 禁用所有选项
+                allOptions.forEach(btn => btn.style.pointerEvents = 'none');
+
+                if (selectedIdx === q.correct) {
+                    clickedBtn.classList.add('correct');
+                    score += 10;
+                    feedbackMsg.textContent = q.explain;
+                    feedbackMsg.className = 'feedback-msg success';
+                    // 飘分动画
+                    const pop = document.createElement('span');
+                    pop.className = 'score-pop';
+                    pop.textContent = '+10⭐';
+                    pop.style.position = 'absolute';
+                    pop.style.left = '50%';
+                    pop.style.top = '40%';
+                    pop.style.transform = 'translateX(-50%)';
+                    feedbackMsg.appendChild(pop);
+                    setTimeout(() => pop.remove(), 800);
+                } else {
+                    clickedBtn.classList.add('wrong');
+                    // 高亮正确答案
+                    allOptions[q.correct].classList.add('correct');
+                    hearts--;
+                    feedbackMsg.textContent = q.failExplain;
+                    feedbackMsg.className = 'feedback-msg fail';
+                }
+
+                updateStatus();
+                nextBtn.disabled = false;
+
+                // 检查游戏结束
+                if (hearts <= 0) {
+                    gameOver = true;
+                    setTimeout(() => showGameOver(), 600);
+                    return;
+                }
+                if (currentQuestion >= totalQuestions - 1 && selectedIdx === q.correct) {
+                    // 最后一题答对，即将胜利
+                }
+            }
+
+            function nextQuestion() {
+                if (!answered && currentQuestion < totalQuestions) return;
+                if (gameOver) return;
+                currentQuestion++;
+                if (currentQuestion >= totalQuestions) {
+                    showVictory();
+                } else {
+                    renderQuestion();
+                }
+            }
+
+            function skipQuestion() {
+                if (gameOver) return;
+                if (answered) return;
+                const q = questions[currentQuestion];
+                const feedbackMsg = document.getElementById('feedbackMsg');
+                if (!feedbackMsg) return;
+                feedbackMsg.textContent = '⏭️ 跳过啦～正确答案是：' + q.options[q.correct].charAt(0) + ' 选项。' + q.explain;
+                feedbackMsg.className = 'feedback-msg';
+                answered = true;
+                const allOptions = document.querySelectorAll('.option-btn');
+                allOptions.forEach(btn => btn.style.pointerEvents = 'none');
+                allOptions[q.correct].classList.add('correct');
+                nextBtn.disabled = false;
+                // 跳过不得分也不扣心
+                updateStatus();
+            }
+
+            function showVictory() {
+                gameOver = true;
+                const stars = score >= 70 ? '🌟🌟🌟' : score >= 40 ? '🌟🌟' : '🌟';
+                gameScreen.innerHTML = `
+                    <div class="victory-screen">
+                        <div class="trophy">🏆</div>
+                        <p style="font-size:26px; font-weight:bold; color:#8b0000; margin:10px 0;">
+                            ${stars} 试炼完成！${stars}
+                        </p>
+                        <p style="font-size:20px; color:#4a3520;">最终得分：<strong>${score}</strong> ⭐</p>
+                        <p style="font-size:17px; color:#6b4f12; margin:8px 0;">
+                            剩余生命：${'❤️'.repeat(hearts)}
+                        </p>
+                        <div style="background:#fff9e6; border-radius:18px; padding:14px; margin:10px 0; border:2px solid #c9a84c;">
+                            <p style="font-weight:bold;">🌈 你学到了：</p>
+                            <p>✅ 每个人都是独一无二的</p>
+                            <p>✅ 用具体的话夸奖同伴</p>
+                            <p>✅ 换个角度看"缺点"</p>
+                            <p>✅ 签订友谊契约，说到做到</p>
+                        </div>
+                        <p style="font-size:18px; color:#ff8c00; font-weight:bold;">
+                            🤝 记得完成你的友谊契约哦！
+                        </p>
+                    </div>
+                `;
+                nextBtn.disabled = true;
+                skipBtn.disabled = true;
+                updateStatus();
+            }
+
+            function showGameOver() {
+                gameScreen.innerHTML = `
+                    <div style="text-align:center; padding:20px;">
+                        <div style="font-size:80px;">💔</div>
+                        <p style="font-size:24px; font-weight:bold; color:#8b0000;">生命用完了...</p>
+                        <p style="font-size:17px; color:#4a3520;">最终得分：<strong>${score}</strong> ⭐</p>
+                        <p style="margin-top:12px;">别灰心，重新挑战吧！🔄</p>
+                    </div>
+                `;
+                nextBtn.disabled = true;
+                skipBtn.disabled = true;
+                updateStatus();
+            }
+
+            function restartGame() {
+                currentQuestion = 0;
+                score = 0;
+                hearts = 3;
+                answered = false;
+                gameOver = false;
+                nextBtn.disabled = true;
+                skipBtn.disabled = false;
+                updateStatus();
+                renderQuestion();
+            }
+
+            // 事件绑定
+            nextBtn.addEventListener('click', nextQuestion);
+            skipBtn.addEventListener('click', skipQuestion);
+            restartBtn.addEventListener('click', restartGame);
+
+            // 键盘操作
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    e.preventDefault();
+                    if (!nextBtn.disabled) nextQuestion();
+                }
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    skipQuestion();
+                }
+                if (e.key === 'r' || e.key === 'R') {
+                    e.preventDefault();
+                    restartGame();
+                }
+            });
+
+            // 启动游戏
+            renderQuestion();
+        })();
+    </script>
+</body>
+</html>
