@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>烦恼扭蛋机 - 我是独特的 | 道德与法治互动游戏</title>
+    <style>
+        * {
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #c6e2f0 0%, #a0ccdf 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Neue', 'Comic Neue', 'Chalkboard SE', 'Comic Sans MS', 'PingFang SC', '微软雅黑', cursive, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* 主卡片 —— 卡通PPT风格 */
+        .gameboard {
+            max-width: 1000px;
+            width: 100%;
+            background: #fffaf0;
+            border-radius: 72px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.15), inset 0 1px 4px rgba(255, 250, 210, 0.9);
+            padding: 25px 30px 35px;
+            transition: all 0.2s;
+            border: 3px solid #ffe0a3;
+        }
+
+        /* 方形扭蛋机区域 (浅色明亮卡通) */
+        .machine-area {
+            background: #ffcd94;
+            background: linear-gradient(135deg, #ffe0a8, #f7bc6c);
+            border-radius: 45px;
+            padding: 20px 20px 25px;
+            box-shadow: inset 0 -6px 0 #dc9e4a, 0 12px 18px rgba(0, 0, 0, 0.2);
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .machine-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 10px;
+        }
+
+        .machine-title {
+            background: #fff3df;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #b75518;
+            box-shadow: inset 0 1px 3px #fff0cf, 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        /* 方形扭蛋机主体 — 浅色明亮，看不到内部但有装饰 */
+        .gacha-box {
+            background: #ffe1b5;
+            background: linear-gradient(145deg, #ffefcf, #f7d7a8);
+            border-radius: 35px;
+            padding: 18px 15px;
+            margin: 10px 0 15px;
+            box-shadow: inset 0 0 0 5px #ffefcf, 0 8px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 180px;
+        }
+
+        /* 神秘窗口 — 装饰风格，不透内里，无问号 */
+        .mystery-window {
+            background: #f3e1c0;
+            border-radius: 30px;
+            width: 80%;
+            height: 110px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 0 4px #ffe3b0, inset 0 0 0 8px #e7bc84, 0 5px 10px rgba(0,0,0,0.1);
+            background-image: radial-gradient(circle at 30% 40%, #f7e5cd 2%, transparent 2.5%);
+            background-size: 18px 18px;
+        }
+
+        .mystery-window span {
+            font-size: 2rem;
+            color: #ffefbf;
+            background: #b9793a88;
+            padding: 5px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            /* 去掉问号文本，显示可爱的扭蛋图标 */
+            content: "🥚";
+        }
+        .mystery-window span::before {
+            content: "🥚🥚🥚";
+            font-size: 1.6rem;
+            letter-spacing: 6px;
+        }
+
+        /* 摇杆区域 */
+        .lever-box {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 5px;
+            padding-right: 20px;
+        }
+
+        .joystick {
+            background: #f3b468;
+            width: 65px;
+            height: 110px;
+            border-radius: 40px 40px 30px 30px;
+            cursor: pointer;
+            position: relative;
+            box-shadow: -5px 5px 0 #b8722a;
+            transition: 0.05s linear;
+            background: radial-gradient(ellipse at 30% 40%, #ffcd84, #efaa57);
+        }
+
+        .joystick:active {
+            transform: translateX(4px) rotate(2deg);
+            box-shadow: -1px 1px 0 #b8722a;
+        }
+
+        .handle {
+            background: #fcbc6e;
+            width: 18px;
+            height: 45px;
+            border-radius: 20px;
+            position: absolute;
+            top: -28px;
+            left: 23px;
+            background: radial-gradient(#ffe0a3, #f39c3c);
+        }
+
+        .knob {
+            width: 44px;
+            height: 44px;
+            background: radial-gradient(#ffb457, #e67e22);
+            border-radius: 50%;
+            position: absolute;
+            top: -52px;
+            left: 10px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        }
+
+        .lever-label {
+            background: #fff3e0;
+            padding: 5px 12px;
+            border-radius: 30px;
+            margin-left: 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #b75d1c;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* 下半部分：金币展示区 */
+        .coin-stage {
+            background: #fff7e8;
+            border-radius: 55px;
+            padding: 20px;
+            box-shadow: inset 0 1px 6px #fff2db, 0 8px 15px rgba(0, 0, 0, 0.08);
+            margin-top: 5px;
+        }
+
+        .display-zone {
+            background: #fffff2;
+            border-radius: 55px;
+            min-height: 260px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: 0.2s;
+            border: 2px dashed #ffcf91;
+        }
+
+        /* 金币样式 — 无多余字样，文字紧凑 */
+        .coin {
+            background: radial-gradient(circle at 30% 35%, #FFE484, #F6BD38);
+            width: 210px;
+            min-width: 200px;
+            max-width: 260px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 0 #b87d2c, 0 15px 25px rgba(0, 0, 0, 0.25);
+            font-weight: bold;
+            text-align: center;
+            border: 4px solid #ffefaa;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            padding: 18px 12px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .coin-icon {
+            font-size: 48px;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));
+            margin-bottom: 6px;
+        }
+
+        .worry-text {
+            font-size: 1.1rem;
+            background: #fff2cd;
+            border-radius: 50px;
+            padding: 4px 12px;
+            margin: 8px 8px 4px;
+            color: #a55318;
+            font-weight: bold;
+            display: inline-block;
+            max-width: 90%;
+        }
+
+        .flip-hint {
+            font-size: 0.7rem;
+            background: #fee1a3;
+            border-radius: 20px;
+            padding: 3px 10px;
+            margin-top: 6px;
+            color: #9b4e15;
+        }
+
+        /* 翻转后样式（金币内文字密集好看） */
+        .flipped-coin {
+            background: radial-gradient(circle at 30% 35%, #FFDE8A, #FDAD2A);
+            width: 210px;
+            min-width: 200px;
+            max-width: 260px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 18px 12px;
+            box-shadow: 0 12px 0 #b87d2c, 0 15px 25px black;
+            border: 4px solid #ffefaa;
+            aspect-ratio: 1 / 1;
+        }
+
+        .positive-message {
+            font-size: 1rem;
+            font-weight: bold;
+            background: #fff0b5;
+            border-radius: 40px;
+            padding: 6px 12px;
+            margin: 8px 6px;
+            color: #bd6a24;
+            line-height: 1.3;
+        }
+
+        .star-icon {
+            font-size: 34px;
+            margin-bottom: 6px;
+        }
+
+        /* 抛起落下翻转动画 */
+        @keyframes tossAndFlip {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            30% {
+                transform: translateY(-70px) rotate(15deg);
+            }
+            60% {
+                transform: translateY(20px) rotate(180deg);
+            }
+            80% {
+                transform: translateY(-5px) rotate(210deg);
+            }
+            100% {
+                transform: translateY(0) rotate(360deg);
+                opacity: 1;
+            }
+        }
+        .animate-toss {
+            animation: tossAndFlip 0.6s cubic-bezier(0.25, 1.2, 0.5, 1) forwards;
+        }
+
+        /* 摇杆抖动 */
+        .shake-lever {
+            animation: shakeEffect 0.2s ease-in-out 0s 2;
+        }
+        @keyframes shakeEffect {
+            0% { transform: translateX(0px) rotate(0deg);}
+            25% { transform: translateX(6px) rotate(3deg);}
+            75% { transform: translateX(-3px) rotate(-2deg);}
+            100% { transform: translateX(0) rotate(0);}
+        }
+
+        /* 掉落新金币入场动画 */
+        @keyframes dropEntry {
+            0% { transform: translateY(-200px) scale(0.2); opacity: 0; }
+            60% { transform: translateY(12px) scale(1.05); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-drop-entry {
+            animation: dropEntry 0.55s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
+        }
+
+        .btn-reset {
+            background: #ffbc6e;
+            border: none;
+            font-size: 1.35rem;
+            font-weight: bold;
+            padding: 10px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 18px;
+            font-family: inherit;
+            box-shadow: 0 6px 0 #b4621a;
+            transition: 0.05s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: #40260e;
+        }
+
+        .btn-reset:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b4621a;
+        }
+
+        .info-message {
+            background: #fff0da;
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-size: 0.95rem;
+            margin-top: 12px;
+            display: inline-block;
+            font-weight: bold;
+            color: #9c581f;
+            text-align: center;
+            width: auto;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 15px;
+            color: #b28248;
+        }
+
+        @media (max-width: 550px) {
+            .gameboard { padding: 15px; }
+            .coin, .flipped-coin { width: 170px; padding: 10px; }
+            .worry-text { font-size: 0.85rem; }
+            .positive-message { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="gameboard">
+    <!-- 方形扭蛋机区域 (明亮卡通) -->
+    <div class="machine-area">
+        <div class="machine-header">
+            <div class="machine-title">🎰 烦恼扭蛋机 🎰</div>
+            <div style="font-size: 1.1rem;">✨ 摇一摇 ✨</div>
+        </div>
+        <div class="gacha-box">
+            <div class="mystery-window">
+                <span></span> <!-- 无问号，显示蛋蛋图标 -->
+            </div>
+        </div>
+        <div class="lever-box">
+            <div class="joystick" id="leverBtn">
+                <div class="handle"></div>
+                <div class="knob"></div>
+            </div>
+            <div class="lever-label">🎮 拉动摇杆 · 金币掉落</div>
+        </div>
+    </div>
+
+    <!-- 下半部分：金币 + 翻转内容 + 重新摇一次 -->
+    <div class="coin-stage">
+        <div class="display-zone" id="displayZone">
+            <div style="text-align: center; color: #cb7b3a;">
+                <span style="font-size: 3rem;">🪙</span>
+                <p style="font-weight: bold; margin-top: 6px;">摇动摇杆，扭蛋机会掉落魔法金币！<br>点击金币，翻转烦恼→宝藏✨</p>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: center; margin: 8px 0 4px;">
+            <button class="btn-reset" id="resetAgainBtn">🔄 重新摇一次 🔄</button>
+        </div>
+        <div id="feedbackMsg" class="info-message">
+            💡 教师引导：拉动拉杆，掉出金币 → 全班喊“翻转！”→ 点击金币看见另一面！
+        </div>
+    </div>
+    <footer>⭐ 独特的你，每一面都闪着光 ⭐</footer>
+</div>
+
+<script>
+    // 烦恼库 (另一面积极意义)
+    const treasures = [
+        { worry: "我写作业很慢", flip: "我写得很认真，字迹工整✨" },
+        { worry: "我上课爱说话", flip: "我表达力强，活跃气氛☀️" },
+        { worry: "我个子有点矮", flip: "我灵活敏捷，永远前排⚡" },
+        { worry: "我总丢三落四", flip: "我有探索心，不拘小节🎨" },
+        { worry: "我跑步不太快", flip: "我善于观察，耐力超棒🐢" },
+        { worry: "我害怕举手发言", flip: "我善于倾听，深思熟虑🎓" },
+        { worry: "我太害羞了", flip: "我温柔细腻，是靠谱伙伴🤝" },
+        { worry: "我吃饭比较慢", flip: "我细嚼慢咽，享受美味🍚" }
+    ];
+
+    let currentCoinData = null;       // { worry, flip }
+    let isFlipped = false;        
+    let isAnimating = false;      
+    let currentCoinElement = null;
+
+    const displayZone = document.getElementById('displayZone');
+    const leverBtn = document.getElementById('leverBtn');
+    const resetBtn = document.getElementById('resetAgainBtn');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+
+    // 简单音效 (互动反馈)
+    function playSound(type) {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const audioCtx = new AudioCtx();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            let freq = 800;
+            let duration = 0.2;
+            if (type === 'lever') {
+                freq = 660; duration = 0.18;
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(500, audioCtx.currentTime + duration);
+            } else if (type === 'dropCoin') {
+                freq = 1200; duration = 0.28;
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.frequency.setValueAtTime(1500, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + duration);
+            } else if (type === 'flip') {
+                freq = 1550; duration = 0.25;
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.frequency.setValueAtTime(1300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1900, audioCtx.currentTime + duration);
+            } else {
+                osc.disconnect();
+                return;
+            }
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+            audioCtx.resume().catch(e=>console.log);
+        } catch(e) { /* 降级 */ }
+    }
+
+    function getRandomTreasure() {
+        const idx = Math.floor(Math.random() * treasures.length);
+        return { ...treasures[idx] };
+    }
+
+    // 重新摇一次: 清除当前金币，掉落新金币（带掉落入场动画）
+    async function resetAndNewCoin() {
+        if (isAnimating) {
+            feedbackMsg.innerText = '动画进行中，稍后再重新摇～';
+            return;
+        }
+        if (currentCoinElement && currentCoinElement.parentNode) currentCoinElement.remove();
+        currentCoinData = null;
+        isFlipped = false;
+        currentCoinElement = null;
+        
+        isAnimating = true;
+        const newTreasure = getRandomTreasure();
+        currentCoinData = { worry: newTreasure.worry, flip: newTreasure.flip };
+        isFlipped = false;
+        displayZone.innerHTML = '';
+        const newCoin = document.createElement('div');
+        newCoin.className = 'coin animate-drop-entry';
+        newCoin.innerHTML = `
+            <div class="coin-icon">💰</div>
+            <div class="worry-text">❓ ${currentCoinData.worry} ❓</div>
+            <div class="flip-hint">✨ 点击翻转 ✨</div>
+        `;
+        displayZone.appendChild(newCoin);
+        currentCoinElement = newCoin;
+        playSound('dropCoin');
+        newCoin.style.cursor = 'pointer';
+        newCoin.onclick = () => flipCoinWithToss();
+        feedbackMsg.innerHTML = `🔄 摇出新金币：「${currentCoinData.worry}」<br> 🪄 全班一起喊“翻转！”点击金币翻转吧！`;
+        isAnimating = false;
+        const lever = document.getElementById('leverBtn');
+        lever.classList.add('shake-lever');
+        setTimeout(() => lever.classList.remove('shake-lever'), 200);
+    }
+
+    // 摇杆掉落新金币（逻辑同重置）
+    async function dropNewCoinFromLever() {
+        if (isAnimating) {
+            feedbackMsg.innerText = '等一下，魔法还在准备 ✨';
+            return;
+        }
+        if (currentCoinData !== null && !isFlipped) {
+            feedbackMsg.innerText = '⚠️ 还有一枚金币未翻转！点击金币翻转它，或者按「重新摇一次」换新金币~';
+            return;
+        }
+        if (currentCoinData !== null && isFlipped) {
+            await resetAndNewCoin();
+            return;
+        }
+        await resetAndNewCoin();
+    }
+
+    // 金币翻转效果：抛起落下并改变内容（抛起半空旋转，落下变成另一面）
+    function flipCoinWithToss() {
+        if (isAnimating) {
+            feedbackMsg.innerText = '魔法准备中，稍后再点～';
+            return;
+        }
+        if (!currentCoinData || isFlipped) {
+            if(isFlipped) feedbackMsg.innerText = '✨ 这枚金币已经翻转过了！试试「重新摇一次」获得新的烦恼金币 ✨';
+            else feedbackMsg.innerText = '🧸 没有金币可以翻转，请拉动拉杆～';
+            return;
+        }
+        isAnimating = true;
+        playSound('flip');
+        if (currentCoinElement) {
+            currentCoinElement.classList.add('animate-toss');
+            // 动画中途改变内容，在抛起顶点时更换为积极面
+            setTimeout(() => {
+                if (currentCoinElement && currentCoinData) {
+                    currentCoinElement.innerHTML = `
+                        <div class="star-icon">🏆✨</div>
+                        <div class="positive-message">🌟 ${currentCoinData.flip} 🌟</div>
+                        <div style="font-size: 0.65rem; background:#fff0b5; border-radius:20px; padding:2px 8px; margin-top:6px; display:inline-block;">❤️ 这就是独特的我 ❤️</div>
+                    `;
+                    currentCoinElement.style.background = "radial-gradient(circle at 30% 35%, #FFD966, #F6A821)";
+                    currentCoinElement.classList.remove('coin');
+                    currentCoinElement.classList.add('flipped-coin');
+                    isFlipped = true;
+                }
+            }, 280);
+            setTimeout(() => {
+                if(currentCoinElement) {
+                    currentCoinElement.classList.remove('animate-toss');
+                }
+                feedbackMsg.innerHTML = `🎉 翻转成功！ 「${currentCoinData.worry}」的另一面是 「${currentCoinData.flip}」<br>✨ 发现自己的闪光点，真棒！ ✨`;
+                isAnimating = false;
+                if(currentCoinElement) {
+                    currentCoinElement.onclick = () => {
+                        feedbackMsg.innerText = '🎯 已经是宝藏金币啦！点“重新摇一次”继续发现新闪光点～';
+                    };
+                }
+            }, 630);
+        } else {
+            isAnimating = false;
+        }
+    }
+
+    async function handleLever() {
+        if (isAnimating) {
+            feedbackMsg.innerText = '动画中，请稍后～';
+            return;
+        }
+        await dropNewCoinFromLever();
+    }
+
+    function handleReset() {
+        if (isAnimating) {
+            feedbackMsg.innerText = '先等动画完成再重新摇~';
+            return;
+        }
+        resetAndNewCoin();
+    }
+
+    leverBtn.addEventListener('click', handleLever);
+    resetBtn.addEventListener('click', handleReset);
+    
+    // 初始化引导
+    displayZone.innerHTML = `<div style="text-align: center; color: #cb7b3a;">
+        <span style="font-size: 3rem;">🪙</span>
+        <p style="font-weight: bold; margin-top: 6px;">摇动摇杆，扭蛋机会掉落魔法金币！<br>点击金币，翻转烦恼→宝藏✨</p>
+    </div>`;
+    feedbackMsg.innerHTML = '💡 教师引导：拉动拉杆，掉出金币 → 全班喊“翻转！”→ 点击金币看见另一面！';
+    currentCoinData = null;
+    isFlipped = false;
+    currentCoinElement = null;
+</script>
+</body>
+</html>
